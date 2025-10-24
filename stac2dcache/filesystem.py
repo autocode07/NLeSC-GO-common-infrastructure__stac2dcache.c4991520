@@ -87,15 +87,17 @@ def _get_token(filename=None):
 
     :param filename: (optional, str) name of the file
     """
-    token = None
-    if filename is not None:
-        filepath = pathlib.Path(filename)
-        assert filepath.exists(), f'Token file {filepath.as_posix()} not found'
-        if filepath.suffix == '.conf':
-            token = _parse_rclone_config_file(filepath)
-        else:
-            token = _parse_plain_file(filepath)
-    return token
+    if filename is None:
+        filename = '.claude_token'  # Default token file name
+    
+    try:
+        with open(filename, 'r') as file:
+            token = file.read().strip()
+        return token
+    except FileNotFoundError:
+        raise FileNotFoundError(f"Token file '{filename}' not found")
+    except IOError:
+        raise IOError(f"Error reading token file '{filename}'")
 
 
 def _parse_rclone_config_file(filename):
