@@ -26,11 +26,22 @@ def get_driver(uri, driver=None):
     :param uri: (string) URI to the asset
     :param driver: (optional, string) name of the required driver
     """
-    suffix = urlpath.URL(uri).suffix
-    driver = driver or suffix2driver.get(suffix)
     if driver is None:
-        raise ValueError(f'Unknown driver for suffix: {suffix}')
-    driver = drivers.get(driver)
-    if driver is None:
-        raise ValueError(f'Unknown driver: {driver}')
-    return driver(uri)
+        # Parse the URI to get the file extension
+        path = urlpath.URL(uri)
+        suffix = path.suffix.lower()
+        
+        # Look up the driver based on the file extension
+        driver = suffix2driver.get(suffix)
+        
+        if driver is None:
+            raise ValueError(f"No driver found for file extension: {suffix}")
+    
+    # Get the driver class from the drivers dictionary
+    driver_class = drivers.get(driver)
+    
+    if driver_class is None:
+        raise ValueError(f"Unknown driver: {driver}")
+    
+    # Return an initialized instance of the driver
+    return driver_class()
